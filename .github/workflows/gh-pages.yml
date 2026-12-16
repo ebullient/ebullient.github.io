@@ -28,8 +28,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
     steps:
       - name: Setup Deno environment
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
@@ -78,7 +76,14 @@ jobs:
         with:
           path: ./public
 
+  deploy:
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' && github.repository == 'ebullient/ebullient.github.io' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
-        if: ${{ github.ref == 'refs/heads/main' && github.repository == env.REPO }}
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
